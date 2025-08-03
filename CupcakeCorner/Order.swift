@@ -22,9 +22,18 @@ class Order: Codable {
     }
     
     static let types = ["Vanilla", "Chocolate", "Strawberry", "Rainbow"]
+    private static let userDefaultsKey = "SavedOrder"
     
-    var type = 0
-    var quantity = 3
+    var type = 0 {
+        didSet {
+            save()
+        }
+    }
+    var quantity = 3 {
+        didSet {
+            save()
+        }
+    }
     
     var specialRequestEnabled = false {
         didSet {
@@ -32,15 +41,40 @@ class Order: Codable {
                 extraFrosting = false
                 addSprinkles = false
             }
+            save()
         }
     }
-    var extraFrosting = false
-    var addSprinkles = false
     
-    var name = ""
-    var streetAddress = ""
-    var city = ""
-    var zip = ""
+    var extraFrosting = false {
+        didSet {
+            save()
+        }
+    }
+    var addSprinkles = false{
+        didSet {
+            save()
+        }
+    }
+    var name = "" {
+        didSet {
+            save()
+        }
+    }
+    var streetAddress = "" {
+        didSet {
+            save()
+        }
+    }
+    var city = "" {
+        didSet {
+            save()
+        }
+    }
+    var zip = "" {
+        didSet {
+            save()
+        }
+    }
     
     var hasValidAddress: Bool {
         
@@ -77,6 +111,33 @@ class Order: Codable {
             cost += Decimal(quantity) / 2
         }
         return cost
+    }
+    
+    init() {
+        if let savedData = UserDefaults.standard.data(forKey: Self.userDefaultsKey) {
+            if let decodedOrder = try? JSONDecoder().decode(Order.self, from: savedData) {
+                self.type = decodedOrder.type
+                self.quantity = decodedOrder.quantity
+                self.specialRequestEnabled = decodedOrder.specialRequestEnabled
+                self.extraFrosting = decodedOrder.extraFrosting
+                self.addSprinkles = decodedOrder.addSprinkles
+                self.name = decodedOrder.name
+                self.streetAddress = decodedOrder.streetAddress
+                self.city = decodedOrder.city
+                self.zip = decodedOrder.zip
+                
+                return
+            }
+        }
+    }
+    
+    func save() {
+        if let encoded = try? JSONEncoder().encode(self) {
+            UserDefaults.standard.set(encoded, forKey: Self.userDefaultsKey)
+            print("Order saved")
+        } else {
+            print("Failed to encode order")
+        }
     }
 }
 
