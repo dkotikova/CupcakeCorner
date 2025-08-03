@@ -49,6 +49,8 @@ struct CheckoutView: View {
     
     func placeOrder() async {
         guard let encoded = try? JSONEncoder().encode(order) else {
+            confirmationMessage = "Order failed! Error encoding order."
+            showingConfirmation = true
             print("Failed to encode order")
             return
         }
@@ -64,6 +66,8 @@ struct CheckoutView: View {
             confirmationMessage = "You order for \(decodedOrder.quantity)x \(Order.types[decodedOrder.type].lowercased()) cupcakes is on its way!"
             showingConfirmation = true
         } catch {
+            confirmationMessage = "Order failed! Error: \(error.localizedDescription)"
+            showingConfirmation = true
             print("Checkout failed: \(error.localizedDescription)")
         }
     }
